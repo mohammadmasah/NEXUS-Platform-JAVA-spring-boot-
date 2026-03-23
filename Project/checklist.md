@@ -52,50 +52,30 @@ Le projet met l'accent sur la conception d'une architecture en couches propre, l
 *   **Tâche 20 :** Préparer la documentation complète de l'API (Swagger, collection Postman ou PDF).
 *   **Tâche 21 :** Rédiger le `README` expliquant l'installation, la configuration et le lancement de l'API.
 
-## Checklist
 
-### 1. Initialisation & Infrastructure
-- [ ] Générer le projet de base et configurer le `pom.xml` / `build.gradle` (Java 25+).
-- [ ] Mettre en place l'architecture en couches de l'application.
-- [ ] Connecter l'application Spring Boot à la base de données MySQL.
-- [ ] Produire le diagramme conceptuel et physique de la base de données (livrable).
 
-### 2. Sécurité & Authentification
-- [ ] Configurer les filtres Spring Security.
-- [ ] Implémenter l'utilitaire de génération, signature, et validation des tokens JWT.
-- [ ] Protéger les routes nécessitant une authentification et valider les autorisations (ressources dédiées au propriétaire de la ressource).
 
-### 3. API - Utilisateurs
-- [ ] Route : Inscription
-- [ ] Route : Connexion (Authentification)
-- [ ] Route : Consultation d'un profil
-- [ ] Route : Modification du profil
-- [ ] Route : Changement de mot de passe
-- [ ] Route : Suppression de compte (anonymisation contextuelle & suppression données sensibles/likes)
+## Info
 
-### 4. API - Publications
-- [ ] Route : Création de publication (Gérer upload/enregistrement image)
-- [ ] Route : Modification d'une publication
-- [ ] Route : Suppression d'une publication (et ses commentaires liés)
-- [ ] Route : Flux des publications
-- [ ] Route : Liker/Unliker une publication
+ **Structure projet**
+ 
+ src/main/java/com/connectin/v2/
+├── controller/        ← routes REST
+├── service/           ← logique métier
+├── repository/        ← interfaces JPA
+├── entity/            ← modèles (User, Post, Comment, Like)
+├── dto/               ← objets de transfert (request/response)
+├── security/          ← config JWT, filtres Spring Security
+│   ├── JwtUtil.java
+│   ├── JwtAuthFilter.java
+│   └── SecurityConfig.java
+├── exception/         ← gestion centralisée des erreurs
+└── config/            ← config générale (CORS, etc.)
 
-### 5. API - Commentaires
-- [ ] Route : Ajouter un commentaire
-- [ ] Route : Modifier un commentaire
-- [ ] Route : Supprimer un commentaire
 
-### 6. Validation Front-end
-- [ ] Vérifier que le format JSON final des routes correspond strictement à ce que le front-end attend.
-- [ ] S'assurer que le système autorise des réponses sans rechargement de page.
 
-### 7. DevOps & Conteneurisation
-- [ ] Créer le `Dockerfile` de l'API.
-- [ ] Éditer le `docker-compose.yml` incluant la gestion MySQL et API.
-- [ ] Valider que la commande `docker compose up --build` démarre un environnement 100% fonctionnel et prêt pour le front-end.
+**Copier la database**
+cp backend/v2/src/main/resources/application.properties.example \
+   backend/v2/src/main/resources/application.properties
 
-### 8. Finalisation Livrables
-- [ ] Réviser le code source du projet.
-- [ ] Rédiger et ajouter le `README` (instructions complètes).
-- [ ] Préparer et dumper la documentation de l'API.
-- [ ] Bonus (Optionnel) : Tests unitaires, optimisation d'images, mise en cache.
+<!-- Puis editer avec ses propres infos -->

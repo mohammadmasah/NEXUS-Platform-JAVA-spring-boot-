@@ -5,6 +5,20 @@ L'objectif du projet est de développer le nouveau back-end de l'application Con
 L'application possède **déjà un front-end fonctionnel** issu de la version précédente (Laravel), ce qui impose une contrainte majeure de compatibilité : la nouvelle API Spring Boot devra reproduire fidèlement les routes API existantes et les formats de requêtes/réponses d'origine pour que le front-end existant fonctionne sans la moindre modification. 
 Le projet met l'accent sur la conception d'une architecture en couches propre, la sécurité via JWT, l'utilisation de Spring Data JPA avec une base de données MySQL, et la conteneurisation Docker de l'ensemble du système.
 
+
+# Installations nécessaires à effectuer
+- Java 25 (ou version plus récente)
+- Base de données MySQL
+- Outil de build : Maven ou Gradle
+- Docker et Docker Compose
+*Bibliothèques et dépendances principales de l'écosystème Spring à ajouter au projet :*
+- Spring Boot
+- Spring Web
+- Spring Data JPA (et Hibernate)
+- Spring Security
+- JWT pour l'authentification
+
+
 ## Tâches à effectuer
 
 ### Architecture, Configuration et Sécurité

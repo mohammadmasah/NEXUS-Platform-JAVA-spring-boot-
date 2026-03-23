@@ -1,0 +1,17 @@
+On va realiser une checklist pour le projet
+
+- Important:
+    1.Le projet possede deja un frontend
+    2.On travaille a deux
+    3.On developpe un backend en java spring boot
+
+
+Etudie le pdf Connectin-v2.pdf et determine les tâches a effectuer.
+Une functionallite = une tache.
+Fait une checklist des staches a effectuer pendant ce projet. 
+
+Redige un document en markdown avec les informations cruciales.
+Le document markdown doit etre contitue de plusieurs sectinons :
+    - Resume du projet
+    - Taches a effectuer
+    - Checklist 

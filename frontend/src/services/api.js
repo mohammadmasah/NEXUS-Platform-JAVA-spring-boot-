@@ -2,7 +2,7 @@ import axios from "axios";
 
 // Créer une instance axios avec la base URL de l'API
 const api = axios.create({
-  baseURL: "http://localhost:8000/api",
+  baseURL: "http://localhost:8080/api",
   headers: {
     "Content-Type": "application/json",
   },

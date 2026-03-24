@@ -20,6 +20,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         this.userRepository = userRepository;
     }
 
+    // Get user by email for Spring Security authentication
     @Override
     public UserDetails loadUserByUsername(String username) {
         Optional<User> optionalUser = userRepository.findByEmail(username);

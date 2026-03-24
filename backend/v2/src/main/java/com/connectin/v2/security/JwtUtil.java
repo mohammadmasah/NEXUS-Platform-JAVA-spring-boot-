@@ -19,6 +19,7 @@ public class JwtUtil {
     private long expiration;
 
 
+    // Generate token
     public String generateToken(String email) {
         return Jwts.builder()
             .subject(email)
@@ -29,6 +30,7 @@ public class JwtUtil {
     }
 
 
+    // Verify token
     public String extractEmail(String token) {
         return Jwts.parser()
             .verifyWith(Keys.hmacShaKeyFor(secret.getBytes()))
@@ -38,6 +40,7 @@ public class JwtUtil {
             .getSubject();
     }
 
+    // Validate token
     public boolean isTokenValid(String token) {
         try {
             extractEmail(token);

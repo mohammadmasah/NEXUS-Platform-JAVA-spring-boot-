@@ -13,7 +13,7 @@ import com.connectin.v2.dto.RegisterResponse;
 import com.connectin.v2.service.AuthService;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api")
 public class AuthController {
 
     private final AuthService authService;

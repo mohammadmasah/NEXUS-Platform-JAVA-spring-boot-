@@ -3,12 +3,12 @@ package com.connectin.v2.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.connectin.v2.dto.LoginRequest;
-import com.connectin.v2.dto.LoginResponse;
-import com.connectin.v2.dto.RegisterRequest;
-import com.connectin.v2.dto.RegisterResponse;
 import com.connectin.v2.repository.UserRepository;
 import com.connectin.v2.security.JwtUtil;
+import com.connectin.v2.DTO.LoginRequest;
+import com.connectin.v2.DTO.LoginResponse;
+import com.connectin.v2.DTO.RegisterRequest;
+import com.connectin.v2.DTO.RegisterResponse;
 import com.connectin.v2.entity.User;
 
 @Service

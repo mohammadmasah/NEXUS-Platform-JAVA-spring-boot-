@@ -1,4 +1,4 @@
-package com.connectin.v2.dto;
+package com.connectin.v2.DTO;
 
 import java.time.LocalDateTime;
 

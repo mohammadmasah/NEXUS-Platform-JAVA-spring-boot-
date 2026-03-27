@@ -3,10 +3,15 @@ package com.connectin.v2.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import com.connectin.v2.dto.PostRequest;
-import com.connectin.v2.dto.PostResponse;
+import com.connectin.v2.DTO.PostRequest;
+import com.connectin.v2.DTO.PostResponse;
 import com.connectin.v2.entity.Post;
 import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.PostRepository;
@@ -40,22 +45,17 @@ public class PostService {
         return postResponse;
     }
 
-    public List<PostResponse> getAllPosts(PostRequest postRequest) {
-        List<Post> posts = postRepository.findAll();
-        List<PostResponse> postResponse = new ArrayList<>();
+    public Page<PostResponse> getAllPosts(int page, int perPage) {
+        Pageable pageable = PageRequest.of(page - 1, perPage, Sort.by("createdAt").descending());
 
-        for (Post post : posts) {
+        return postRepository.findAll(pageable).map(post -> {
             PostResponse response = new PostResponse();
             response.setId(post.getId());
             response.setContent(post.getContent());
             response.setUserId(post.getUser().getId());
             response.setCreatedAt(post.getCreatedAt());
-
-            postResponse.add(response);
-        }
-
-        return postResponse;
-
-
+            return response;
+        });
     }
+
 }

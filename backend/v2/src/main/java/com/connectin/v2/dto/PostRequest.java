@@ -1,11 +1,10 @@
 package com.connectin.v2.dto;
 
-import org.springframework.web.multipart.MultipartFile;
-
 import lombok.Data;
 
 @Data
 public class PostRequest {
+    private Long id;
     private String content;
-    private MultipartFile image;
+    // private MultipartFile image;
 }

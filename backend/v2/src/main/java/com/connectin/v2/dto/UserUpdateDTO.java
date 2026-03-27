@@ -3,7 +3,7 @@ package com.connectin.v2.DTO;
 import lombok.Data;
 
 @Data
-public class UserUpdate {
+public class UserUpdateDTO {
     private String firstName;
     private String lastName;
     private String email;

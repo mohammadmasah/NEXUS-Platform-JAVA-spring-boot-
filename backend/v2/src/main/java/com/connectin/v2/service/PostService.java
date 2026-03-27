@@ -1,10 +1,6 @@
 package com.connectin.v2.service;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -56,6 +52,29 @@ public class PostService {
             response.setCreatedAt(post.getCreatedAt());
             return response;
         });
+    }
+
+    public PostResponse updatePost(PostRequest postRequest, Long id, String email) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Long userId = user.getId();
+        Long postUserId = post.getUser().getId();
+
+        if (userId.equals(postUserId)) {
+            post.setContent(postRequest.getContent());
+            post = postRepository.save(post);
+
+            PostResponse postResponse = new PostResponse();
+            postResponse.setId(post.getId());
+            postResponse.setContent(post.getContent());
+            postResponse.setUserId(post.getUser().getId());
+            return postResponse;
+        }
+
+        throw new RuntimeException("Unauthorized");
     }
 
 }

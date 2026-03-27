@@ -1,7 +1,6 @@
 package com.connectin.v2.controller;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -9,7 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,7 +43,7 @@ public class PostController {
     public ResponseEntity<?> getAllPosts(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "3") int perPage) {
-        
+
         Page<PostResponse> result = postService.getAllPosts(page, perPage);
 
         Map<String, Object> response = new HashMap<>();
@@ -52,7 +53,17 @@ public class PostController {
         response.put("total", result.getTotalPages());
 
         return ResponseEntity.ok(response);
-        
+
+    }
+
+    @PutMapping("/posts/{id}")
+    public ResponseEntity<PostResponse> updatePost(@PathVariable Long id, @ModelAttribute    PostRequest postRequest) {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        PostResponse response = postService.updatePost(postRequest, id, email);
+        return ResponseEntity.ok(response);
     }
 
 }

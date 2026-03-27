@@ -6,10 +6,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.connectin.v2.dto.LoginRequest;
-import com.connectin.v2.dto.LoginResponse;
-import com.connectin.v2.dto.RegisterRequest;
-import com.connectin.v2.dto.RegisterResponse;
+import com.connectin.v2.DTO.LoginRequest;
+import com.connectin.v2.DTO.LoginResponse;
+import com.connectin.v2.DTO.RegisterRequest;
+import com.connectin.v2.DTO.RegisterResponse;
 import com.connectin.v2.service.AuthService;
 
 @RestController

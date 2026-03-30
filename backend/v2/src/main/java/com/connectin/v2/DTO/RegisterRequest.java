@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class RegisterRequest {
-    
+
     private String email;
 
     @JsonProperty("first_name")
@@ -14,6 +14,6 @@ public class RegisterRequest {
 
     @JsonProperty("last_name")
     private String lastName;
-    
+
     private String password;
 }

@@ -20,7 +20,6 @@ import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.PostRepository;
 import com.connectin.v2.repository.UserRepository;
 
-
 @Service
 public class PostService {
     private final PostRepository postRepository;
@@ -33,7 +32,8 @@ public class PostService {
     private String baseUrl;
 
     private String builImageUrl(String fileName) {
-        if(fileName == null || fileName.isEmpty()) return null;
+        if (fileName == null || fileName.isEmpty())
+            return null;
         return baseUrl + "/uploads/" + fileName;
     }
 
@@ -85,7 +85,7 @@ public class PostService {
         });
     }
 
-    public PostResponse updatePost(PostRequest postRequest, Long id, String email) {
+    public PostResponse updatePost(PostRequest postRequest, Long id, String email) throws IOException {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
         User user = userRepository.findByEmail(email)
@@ -96,6 +96,15 @@ public class PostService {
 
         if (userId.equals(postUserId)) {
             post.setContent(postRequest.getContent());
+
+            if (postRequest.getImage() != null) {
+                String fileName = UUID.randomUUID() + "_" + postRequest.getImage().getOriginalFilename();
+                Path uploadPath = Paths.get(uploadDir);
+                Files.createDirectories(uploadPath);
+                Files.copy(postRequest.getImage().getInputStream(), uploadPath.resolve(fileName));
+                post.setImage(fileName);
+            }
+
             post = postRepository.save(post);
 
             PostResponse postResponse = new PostResponse();
@@ -108,6 +117,22 @@ public class PostService {
         }
 
         throw new RuntimeException("Unauthorized");
+    }
+
+    public Post deletePost(Long id, String email) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not foud"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Long userId = user.getId();
+        Long postUserId = post.getUser().getId();
+
+        if (userId.equals(postUserId)) {
+            postRepository.delete(post);
+        }
+
+        throw new RuntimeException("Unothorized");
     }
 
 }

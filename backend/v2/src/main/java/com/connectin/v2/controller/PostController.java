@@ -1,12 +1,14 @@
 package com.connectin.v2.controller;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -62,13 +64,19 @@ public class PostController {
     }
 
     @PutMapping("/posts/{id}")
-    public ResponseEntity<PostResponse> updatePost(@PathVariable Long id, @ModelAttribute    PostRequest postRequest) {
+    public ResponseEntity<PostResponse> updatePost(@PathVariable Long id, @ModelAttribute PostRequest postRequest) throws IOException {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
 
         PostResponse response = postService.updatePost(postRequest, id, email);
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/posts/{id}")
+    public ResponseEntity<Void> deletePost(@PathVariable Long id, Principal principal) {
+        postService.deletePost(id, principal.getName());
+        return ResponseEntity.noContent().build();
     }
 
 }

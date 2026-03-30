@@ -28,8 +28,8 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        user.setFirstName(updateDTO.getFirstName());
-        user.setLastName(updateDTO.getLastName());
+        user.setFirstName(updateDTO.getFirst_name());
+        user.setLastName(updateDTO.getLast_name());
         user.setEmail(updateDTO.getEmail());
         user.setAvatar(updateDTO.getAvatarUrl());
 

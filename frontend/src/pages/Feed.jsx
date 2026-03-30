@@ -65,6 +65,7 @@ export default function Feed() {
   const fetchPosts = async (page = 1) => {
     try {
       const response = await api.get(`/posts?page=${page}&per_page=3`);
+      console.log(response.data);
       setPosts(response.data.data);
       setCurrentPage(response.data.current_page);
       setTotalPages(response.data.last_page);

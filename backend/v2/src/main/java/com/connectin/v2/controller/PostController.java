@@ -1,5 +1,6 @@
 package com.connectin.v2.controller;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,19 +19,22 @@ import org.springframework.web.bind.annotation.RestController;
 import com.connectin.v2.DTO.PostRequest;
 import com.connectin.v2.DTO.PostResponse;
 import com.connectin.v2.service.PostService;
+import com.connectin.v2.service.UserService;
 
 @RestController
 @RequestMapping("/api")
 public class PostController {
 
     private final PostService postService;
+    private final UserService userService;
 
-    PostController(PostService postService) {
+    PostController(PostService postService, UserService userService) {
         this.postService = postService;
+        this.userService = userService;
     }
 
     @PostMapping("/posts")
-    public ResponseEntity<PostResponse> createPost(@ModelAttribute PostRequest postRequest) {
+    public ResponseEntity<PostResponse> createPost(@ModelAttribute PostRequest postRequest) throws IOException {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
@@ -45,6 +49,7 @@ public class PostController {
             @RequestParam(defaultValue = "3") int perPage) {
 
         Page<PostResponse> result = postService.getAllPosts(page, perPage);
+        
 
         Map<String, Object> response = new HashMap<>();
         response.put("data", result.getContent());

@@ -1,5 +1,12 @@
 package com.connectin.v2.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -13,17 +20,29 @@ import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.PostRepository;
 import com.connectin.v2.repository.UserRepository;
 
+
 @Service
 public class PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+
+    @Value("${app.upload.dir}")
+    private String uploadDir;
+
+    @Value("${app.base-url}")
+    private String baseUrl;
+
+    private String builImageUrl(String fileName) {
+        if(fileName == null || fileName.isEmpty()) return null;
+        return baseUrl + "/uploads/" + fileName;
+    }
 
     PostService(PostRepository postRepository, UserRepository userRepository) {
         this.postRepository = postRepository;
         this.userRepository = userRepository;
     }
 
-    public PostResponse createPost(PostRequest postRequest, String email) {
+    public PostResponse createPost(PostRequest postRequest, String email) throws IOException {
         Post post = new Post();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -31,13 +50,23 @@ public class PostService {
         post.setContent(postRequest.getContent());
         post.setUser(user);
 
+        if (postRequest.getImage() != null && !postRequest.getImage().isEmpty()) {
+            String fileName = UUID.randomUUID() + "_" + postRequest.getImage().getOriginalFilename();
+            Path uploadPath = Paths.get(uploadDir);
+            Files.createDirectories(uploadPath);
+            Files.copy(postRequest.getImage().getInputStream(), uploadPath.resolve(fileName));
+            post.setImage(fileName);
+        }
+
         post = postRepository.save(post);
 
         PostResponse postResponse = new PostResponse();
         postResponse.setId(post.getId());
         postResponse.setContent(post.getContent());
+        postResponse.setImage(builImageUrl(post.getImage()));
         postResponse.setUserId(user.getId());
         postResponse.setCreatedAt(post.getCreatedAt());
+        postResponse.setUpdatedAt(post.getUpdatedAt());
         return postResponse;
     }
 
@@ -48,8 +77,10 @@ public class PostService {
             PostResponse response = new PostResponse();
             response.setId(post.getId());
             response.setContent(post.getContent());
+            response.setImage(builImageUrl(post.getImage()));
             response.setUserId(post.getUser().getId());
             response.setCreatedAt(post.getCreatedAt());
+            response.setUpdatedAt(post.getUpdatedAt());
             return response;
         });
     }
@@ -70,7 +101,9 @@ public class PostService {
             PostResponse postResponse = new PostResponse();
             postResponse.setId(post.getId());
             postResponse.setContent(post.getContent());
+            postResponse.setImage(builImageUrl(post.getImage()));
             postResponse.setUserId(post.getUser().getId());
+            postResponse.setUpdatedAt(post.getUpdatedAt());
             return postResponse;
         }
 

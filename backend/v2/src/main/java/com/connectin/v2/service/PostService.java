@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.connectin.v2.DTO.PostRequest;
 import com.connectin.v2.DTO.PostResponse;
+import com.connectin.v2.DTO.UserSummary;
 import com.connectin.v2.entity.Post;
 import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.PostRepository;
@@ -42,6 +43,7 @@ public class PostService {
         this.userRepository = userRepository;
     }
 
+    // Create post
     public PostResponse createPost(PostRequest postRequest, String email) throws IOException {
         Post post = new Post();
         User user = userRepository.findByEmail(email)
@@ -64,27 +66,35 @@ public class PostService {
         postResponse.setId(post.getId());
         postResponse.setContent(post.getContent());
         postResponse.setImage(builImageUrl(post.getImage()));
-        postResponse.setUserId(user.getId());
         postResponse.setCreatedAt(post.getCreatedAt());
         postResponse.setUpdatedAt(post.getUpdatedAt());
         return postResponse;
     }
 
+    // Get posts
     public Page<PostResponse> getAllPosts(int page, int perPage) {
         Pageable pageable = PageRequest.of(page - 1, perPage, Sort.by("createdAt").descending());
 
         return postRepository.findAll(pageable).map(post -> {
+
+            UserSummary userSummary = new UserSummary();
+            userSummary.setId(post.getUser().getId());
+            userSummary.setFirstName(post.getUser().getFirstName());
+            userSummary.setLastName(post.getUser().getLastName());
+            userSummary.setAvatar(post.getUser().getAvatar());
+
             PostResponse response = new PostResponse();
             response.setId(post.getId());
             response.setContent(post.getContent());
             response.setImage(builImageUrl(post.getImage()));
-            response.setUserId(post.getUser().getId());
+            response.setUser(userSummary);
             response.setCreatedAt(post.getCreatedAt());
             response.setUpdatedAt(post.getUpdatedAt());
             return response;
         });
     }
 
+    // Update post
     public PostResponse updatePost(PostRequest postRequest, Long id, String email) throws IOException {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
@@ -111,7 +121,6 @@ public class PostService {
             postResponse.setId(post.getId());
             postResponse.setContent(post.getContent());
             postResponse.setImage(builImageUrl(post.getImage()));
-            postResponse.setUserId(post.getUser().getId());
             postResponse.setUpdatedAt(post.getUpdatedAt());
             return postResponse;
         }
@@ -119,6 +128,7 @@ public class PostService {
         throw new RuntimeException("Unauthorized");
     }
 
+    // Delete post
     public Post deletePost(Long id, String email) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not foud"));

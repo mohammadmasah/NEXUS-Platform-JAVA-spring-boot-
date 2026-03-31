@@ -14,6 +14,12 @@ public class PostResponse {
     private String image;
     private UserSummary user;
 
+    @JsonProperty("likes_count")
+    private Long likesCount;
+
+    @JsonProperty("liked_by_user")
+    private boolean likedByUser;
+
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonProperty("created_at")
     private LocalDateTime createdAt;

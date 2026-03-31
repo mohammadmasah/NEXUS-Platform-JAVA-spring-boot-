@@ -50,8 +50,11 @@ public class PostController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "3") int perPage) {
 
-        Page<PostResponse> result = postService.getAllPosts(page, perPage);
-        
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+                
+        Page<PostResponse> result = postService.getAllPosts(page, perPage, email);
 
         Map<String, Object> response = new HashMap<>();
         response.put("data", result.getContent());
@@ -64,7 +67,8 @@ public class PostController {
     }
 
     @PutMapping("/posts/{id}")
-    public ResponseEntity<PostResponse> updatePost(@PathVariable Long id, @ModelAttribute PostRequest postRequest) throws IOException {
+    public ResponseEntity<PostResponse> updatePost(@PathVariable Long id, @ModelAttribute PostRequest postRequest)
+            throws IOException {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
@@ -74,7 +78,7 @@ public class PostController {
     }
 
     @DeleteMapping("/posts/{id}")
-    public ResponseEntity<Void> deletePost(@PathVariable Long id, Principal principal) {
+    public ResponseEntity<Void> deletePost(@PathVariable Long id, Principal principal) throws IOException {
         postService.deletePost(id, principal.getName());
         return ResponseEntity.noContent().build();
     }

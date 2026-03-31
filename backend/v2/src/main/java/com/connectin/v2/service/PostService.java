@@ -18,6 +18,7 @@ import com.connectin.v2.DTO.PostResponse;
 import com.connectin.v2.DTO.UserSummary;
 import com.connectin.v2.entity.Post;
 import com.connectin.v2.entity.User;
+import com.connectin.v2.repository.LikeRepository;
 import com.connectin.v2.repository.PostRepository;
 import com.connectin.v2.repository.UserRepository;
 
@@ -25,6 +26,7 @@ import com.connectin.v2.repository.UserRepository;
 public class PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
+    private final LikeRepository likeRepository;
 
     @Value("${app.upload.dir}")
     private String uploadDir;
@@ -38,9 +40,10 @@ public class PostService {
         return baseUrl + "/uploads/" + fileName;
     }
 
-    PostService(PostRepository postRepository, UserRepository userRepository) {
+    PostService(PostRepository postRepository, UserRepository userRepository, LikeRepository likeRepository) {
         this.postRepository = postRepository;
         this.userRepository = userRepository;
+        this.likeRepository = likeRepository;
     }
 
     // Create post
@@ -68,12 +71,16 @@ public class PostService {
         postResponse.setImage(builImageUrl(post.getImage()));
         postResponse.setCreatedAt(post.getCreatedAt());
         postResponse.setUpdatedAt(post.getUpdatedAt());
+        postResponse.setLikesCount(likeRepository.countByPost(post));
         return postResponse;
     }
 
     // Get posts
-    public Page<PostResponse> getAllPosts(int page, int perPage) {
+    public Page<PostResponse> getAllPosts(int page, int perPage, String email) {
         Pageable pageable = PageRequest.of(page - 1, perPage, Sort.by("createdAt").descending());
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         return postRepository.findAll(pageable).map(post -> {
 
@@ -90,6 +97,8 @@ public class PostService {
             response.setUser(userSummary);
             response.setCreatedAt(post.getCreatedAt());
             response.setUpdatedAt(post.getUpdatedAt());
+            response.setLikesCount(likeRepository.countByPost(post));
+            response.setLikedByUser(likeRepository.findByUserAndPost(user, post).isPresent());
             return response;
         });
     }
@@ -129,17 +138,19 @@ public class PostService {
     }
 
     // Delete post
-    public Post deletePost(Long id, String email) {
+    public Post deletePost(Long id, String email) throws IOException {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not foud"));
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Long userId = user.getId();
-        Long postUserId = post.getUser().getId();
-
-        if (userId.equals(postUserId)) {
+        if (user.getId().equals(post.getUser().getId())) {
+            if (post.getImage() != null) {
+                Path imagePath = Paths.get(uploadDir).resolve(post.getImage());
+                Files.deleteIfExists(imagePath);
+            }
             postRepository.delete(post);
+            return post;
         }
 
         throw new RuntimeException("Unothorized");

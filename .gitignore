@@ -1,1 +1,3 @@
 backend/v2/src/main/resources/application.properties
+backend/v2/uploads/*
+!backend/v2/uploads/.gitkeep

@@ -1,8 +1,12 @@
 package com.connectin.v2.service;
 
+import com.connectin.v2.DTO.ChangePasswordRequest;
 import com.connectin.v2.DTO.UserUpdateDTO;
 import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.UserRepository;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -34,5 +38,18 @@ public class UserService {
         user.setAvatar(updateDTO.getAvatarUrl());
 
         return userRepository.save(user);
+    }
+
+    public void changePassword(Long userId, ChangePasswordRequest request, PasswordEncoder passwordEncoder) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new RuntimeException("The current password is incorrect!");
+        }
+        if (!request.getNewPassword().equals(request.getConfirmation())) {
+            throw new RuntimeException("The new password does not match the repeat!");
+        }
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 }

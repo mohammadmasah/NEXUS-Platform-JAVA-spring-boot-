@@ -1,0 +1,17 @@
+package com.connectin.v2.DTO;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+@Data
+public class ChangePasswordRequest {
+    @JsonProperty("current_password")
+    private String currentPassword;
+
+    @JsonProperty("new_password")
+    private String newPassword;
+
+    @JsonProperty("new_password_confirmation")
+    private String confirmation;
+
+}

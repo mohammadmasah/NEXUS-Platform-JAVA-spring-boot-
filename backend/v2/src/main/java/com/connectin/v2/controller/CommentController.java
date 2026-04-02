@@ -5,6 +5,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,12 +23,25 @@ public class CommentController {
     }
 
     @PostMapping("posts/{id}/comments")
-    public ResponseEntity<CommentResponse> createComent(@ModelAttribute CommentRequest commentRequest, @PathVariable Long id) {
+    public ResponseEntity<CommentResponse> createComent(@ModelAttribute CommentRequest commentRequest,
+            @PathVariable Long id) {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
                 .getName();
-        
+
         CommentResponse response = commentService.createComment(commentRequest, email, id);
         return ResponseEntity.status(201).body(response);
+    }
+
+    @PutMapping("comments/{id}")
+    public ResponseEntity<CommentResponse> updateComment(@PathVariable Long id,
+            @ModelAttribute CommentRequest commentRequest) {
+
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        CommentResponse response = commentService.updateComment(commentRequest, email, id);
+        return ResponseEntity.ok(response);
     }
 }

@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+import com.connectin.v2.DTO.CommentRequest;
+
 @Entity
 @Table(name = "comments")
 @Data

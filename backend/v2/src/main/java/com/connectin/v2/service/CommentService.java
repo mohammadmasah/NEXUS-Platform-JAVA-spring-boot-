@@ -24,6 +24,7 @@ public class CommentService {
         this.postRepository = postRepository;
     }
 
+    // Create coment
     public CommentResponse createComment(CommentRequest commentRequest, String email, Long id) {
         Comments comment = new Comments();
         User user = userRepository.findByEmail(email)
@@ -36,7 +37,6 @@ public class CommentService {
         userSummary.setFirstName(user.getFirstName());
         userSummary.setLastName(user.getLastName());
         userSummary.setAvatar(user.getAvatar());
-
 
         comment.setContent(commentRequest.getContent());
         comment.setPost(post);
@@ -54,7 +54,35 @@ public class CommentService {
         return response;
     }
 
+    // Update comment
+    public CommentResponse updateComment(CommentRequest commentRequest, String email, Long id) {
+        Comments comment = commentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Comment not found"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
+        UserSummary userSummary = new UserSummary();
+        userSummary.setId(user.getId());
+        userSummary.setFirstName(user.getFirstName());
+        userSummary.setLastName(user.getLastName());
+        userSummary.setAvatar(user.getAvatar());
 
+        if (comment.getUser().getId().equals(user.getId())) {
+            comment.setContent(commentRequest.getContent());
+
+            comment = commentRepository.save(comment);
+
+            CommentResponse response = new CommentResponse();
+            response.setId(comment.getId());
+            response.setContent(comment.getContent());
+            response.setCreatedAt(comment.getCreatedAt());
+            response.setUpdatedAt(comment.getUpdatedAt());
+            response.setUser(userSummary);
+            return response;
+        }
+
+        throw new RuntimeException("Unauthorized");
+
+    }
 
 }

@@ -31,6 +31,10 @@ public class User {
     @Column(name = "last_name", nullable = false) 
     private String lastName;
 
+    //// Logic for soft delete
+    @Column(nullable = false)
+    private boolean active = true;
+
     @Column
     private String avatar;
 

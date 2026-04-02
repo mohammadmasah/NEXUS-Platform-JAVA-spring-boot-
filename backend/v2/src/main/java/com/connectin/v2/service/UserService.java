@@ -4,10 +4,11 @@ import com.connectin.v2.DTO.ChangePasswordRequest;
 import com.connectin.v2.DTO.UserUpdateDTO;
 import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -51,5 +52,20 @@ public class UserService {
         }
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+    }
+
+    @Transactional
+    public void deleteUser(Long userId, boolean deleteContent){
+        User user = userRepository.findById(userId).orElseThrow(()-> new RuntimeException("User not found"));
+
+        if (deleteContent) {
+            userRepository.delete(user);
+
+        }else{
+
+            user.setActive(false);
+            user.setEmail("deleted" + userId + user.getEmail());
+            userRepository.save(user);
+        }
     }
 }

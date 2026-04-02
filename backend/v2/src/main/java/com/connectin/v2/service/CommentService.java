@@ -1,0 +1,60 @@
+package com.connectin.v2.service;
+
+import org.springframework.stereotype.Service;
+import com.connectin.v2.entity.User;
+
+import com.connectin.v2.DTO.CommentRequest;
+import com.connectin.v2.DTO.CommentResponse;
+import com.connectin.v2.DTO.UserSummary;
+import com.connectin.v2.entity.Comments;
+import com.connectin.v2.entity.Post;
+import com.connectin.v2.repository.CommentRepository;
+import com.connectin.v2.repository.PostRepository;
+import com.connectin.v2.repository.UserRepository;
+
+@Service
+public class CommentService {
+    private final CommentRepository commentRepository;
+    private final UserRepository userRepository;
+    private final PostRepository postRepository;
+
+    CommentService(CommentRepository commentRepository, UserRepository userRepository, PostRepository postRepository) {
+        this.commentRepository = commentRepository;
+        this.userRepository = userRepository;
+        this.postRepository = postRepository;
+    }
+
+    public CommentResponse createComment(CommentRequest commentRequest, String email, Long id) {
+        Comments comment = new Comments();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException(("User not found")));
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        UserSummary userSummary = new UserSummary();
+        userSummary.setId(user.getId());
+        userSummary.setFirstName(user.getFirstName());
+        userSummary.setLastName(user.getLastName());
+        userSummary.setAvatar(user.getAvatar());
+
+
+        comment.setContent(commentRequest.getContent());
+        comment.setPost(post);
+        comment.setUser(user);
+
+        comment = commentRepository.save(comment);
+
+        CommentResponse response = new CommentResponse();
+        response.setId(comment.getId());
+        response.setContent(comment.getContent());
+        response.setCreatedAt(comment.getCreatedAt());
+        response.setUpdatedAt(comment.getUpdatedAt());
+        response.setUser(userSummary);
+
+        return response;
+    }
+
+
+
+
+}

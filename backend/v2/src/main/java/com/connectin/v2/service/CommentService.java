@@ -85,4 +85,19 @@ public class CommentService {
 
     }
 
+    // Delete comment
+    public Comments deleteComment(Long id, String email) {
+        Comments comment = commentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Comment not found"));
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.getId().equals(comment.getUser().getId())) {
+            commentRepository.delete(comment);
+            return comment;
+        }
+
+        throw new RuntimeException("Unothorized");
+    }
+
 }

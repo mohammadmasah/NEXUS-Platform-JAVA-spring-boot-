@@ -1,7 +1,10 @@
 package com.connectin.v2.controller;
 
+import java.security.Principal;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,5 +46,11 @@ public class CommentController {
 
         CommentResponse response = commentService.updateComment(commentRequest, email, id);
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("comments/{id}")
+    public ResponseEntity<CommentResponse> deleteComment(@PathVariable Long id, Principal principal) {
+        commentService.deleteComment(id, principal.getName());
+        return ResponseEntity.noContent().build();
     }
 }

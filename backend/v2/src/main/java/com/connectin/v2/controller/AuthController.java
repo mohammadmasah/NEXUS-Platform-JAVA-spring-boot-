@@ -34,4 +34,9 @@ public class AuthController {
         LoginResponse response = authService.login(request);
         return ResponseEntity.status(200).body(response);
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() {
+        return ResponseEntity.ok().build();
+    }
 }

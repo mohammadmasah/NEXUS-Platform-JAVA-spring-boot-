@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
 
-import com.connectin.v2.DTO.CommentRequest;
-
 @Entity
 @Table(name = "comments")
 @Data
@@ -17,14 +15,6 @@ public class Comments {
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
-
-    @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
-    @ManyToOne
-    @JoinColumn(name = "post_id", nullable = false)
-    private Post post;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -41,4 +31,13 @@ public class Comments {
     public void updatedAt() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "post_id", nullable = false)
+    private Post post;
+
 }

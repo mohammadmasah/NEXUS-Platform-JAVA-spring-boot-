@@ -1,5 +1,7 @@
 package com.connectin.v2.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import com.connectin.v2.entity.User;
 
@@ -98,6 +100,31 @@ public class CommentService {
         }
 
         throw new RuntimeException("Unothorized");
+    }
+
+    // Get comments
+    public List<CommentResponse> getComments(Long id) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        return commentRepository.findByPost(post).stream()
+        .map(comment -> {
+            UserSummary userSummary = new UserSummary();
+            userSummary.setId(comment.getUser().getId());
+            userSummary.setFirstName(comment.getUser().getFirstName());
+            userSummary.setLastName(comment.getUser().getLastName());
+            userSummary.setAvatar(comment.getUser().getAvatar());
+
+            CommentResponse commentResponse = new CommentResponse();
+            commentResponse.setId(comment.getId());
+            commentResponse.setContent(comment.getContent());
+            commentResponse.setCreatedAt(comment.getCreatedAt());
+            commentResponse.setUpdatedAt(comment.getUpdatedAt());
+            commentResponse.setUser(userSummary);
+            return commentResponse;
+        })
+        .toList();
+
     }
 
 }

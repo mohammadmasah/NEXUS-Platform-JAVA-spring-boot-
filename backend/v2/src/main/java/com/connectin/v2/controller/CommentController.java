@@ -1,14 +1,17 @@
 package com.connectin.v2.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,7 +29,7 @@ public class CommentController {
     }
 
     @PostMapping("posts/{id}/comments")
-    public ResponseEntity<CommentResponse> createComent(@ModelAttribute CommentRequest commentRequest,
+    public ResponseEntity<CommentResponse> createComent(@RequestBody CommentRequest commentRequest,
             @PathVariable Long id) {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
@@ -38,7 +41,7 @@ public class CommentController {
 
     @PutMapping("comments/{id}")
     public ResponseEntity<CommentResponse> updateComment(@PathVariable Long id,
-            @ModelAttribute CommentRequest commentRequest) {
+            @RequestBody CommentRequest commentRequest) {
 
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
@@ -52,5 +55,10 @@ public class CommentController {
     public ResponseEntity<CommentResponse> deleteComment(@PathVariable Long id, Principal principal) {
         commentService.deleteComment(id, principal.getName());
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("posts/{id}/comments")
+    public ResponseEntity<List<CommentResponse>> getComments(@PathVariable Long id) {
+        return ResponseEntity.ok(commentService.getComments(id));
     }
 }

@@ -16,6 +16,22 @@ public class Comments {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    public void createdAt() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @PreUpdate
+    public void updatedAt() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -24,6 +40,4 @@ public class Comments {
     @JoinColumn(name = "post_id", nullable = false)
     private Post post;
 
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 }

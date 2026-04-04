@@ -5,10 +5,12 @@ import com.connectin.v2.DTO.UserUpdateDTO;
 import com.connectin.v2.entity.User;
 import com.connectin.v2.repository.UserRepository;
 import com.connectin.v2.service.UserService;
+import com.connectin.v2.DTO.ChangePasswordRequest;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Map;
 
@@ -19,10 +21,12 @@ public class UserController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserController(UserService userService, UserRepository userRepository) {
+    public UserController(UserService userService, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userService = userService;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping
@@ -30,7 +34,6 @@ public class UserController {
 
         String email = authentication.getName();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("user not found"));
-
 
         UserDTO dto = new UserDTO();
         dto.setId(user.getId());
@@ -75,4 +78,28 @@ public class UserController {
 
         return ResponseEntity.ok(Map.of("user", dto));
     }
+
+    @PutMapping("/password")
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordRequest request, Authentication authentication) {
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+
+        userService.changePassword(user.getId(), request, passwordEncoder);
+        return ResponseEntity.ok(Map.of("message", "Password changed successfull"));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<?> deleteAccount(
+            @RequestBody Map<String, Boolean> request, Authentication authentication) {
+
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+
+        boolean deleteContent = request.getOrDefault("delete_content", false);
+
+        userService.deleteUser(user.getId(), deleteContent);
+
+        return ResponseEntity.ok(Map.of("message", "Account deleted successfully. You can register again"));
+    }
+
 }

@@ -46,6 +46,9 @@ public class AuthService {
 
     // Login user
     public LoginResponse login(LoginRequest loginRequest) {
+
+
+        
         // Find user by email
         User user = userRepository.findByEmail(loginRequest.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found"));

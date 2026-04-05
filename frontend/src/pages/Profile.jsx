@@ -56,9 +56,12 @@ export default function Profile() {
     try {
       const response = await api.get("/me");
       setUser(response.data.user);
+
       setFirstName(response.data.user.first_name);
+
       setLastName(response.data.user.last_name);
       setEmail(response.data.user.email);
+      
     } catch (error) {
       console.error("Error loading user", error);
     }
